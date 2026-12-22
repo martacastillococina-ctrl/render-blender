@@ -34,9 +34,9 @@ void Set::street(){
     float stop=dice(.2f,1.5f);
     box({x,y+2.85f-stop*.5f,F-.06f},{1.84f,stop,.03f},glass*.42f);
     for(float o=0;o<stop;o+=.1f)wire({x-.92f,y+2.85f-o,F-.09f},{x+.92f,y+2.85f-o,F-.09f},.009f,glass*.12f);
-    if(dice()<.4f){                    // alguien mirando por la ventana
+    if(dice()<.2f){                    // alguien mirando por la ventana
      float px=x+dice(-.5f,.5f);
-     orb({px,y+1.1f,F-.1f},{.24f,.5f,.04f},ink*3);orb({px,y+1.72f,F-.1f},{.12f,.16f,.04f},ink*3);
+     orb({px,y+1.1f,F-.1f},{.29f,.62f,.04f},ink*3);orb({px,y+1.78f,F-.1f},{.13f,.17f,.04f},ink*3);
     }
    }
    box({x,y+1.8f,F-.1f},{.06f,2.1f,.08f},wall*.7f);
@@ -56,7 +56,7 @@ void Set::street(){
  box({0,2.4f,F+5.4f},{11.6f,4.9f,.2f},cool*.62f);
  box({0,.02f,F+2.7f},{11.6f,.04f,5.4f},cool*.34f);
  box({0,4.8f,F+2.7f},{11.6f,.1f,5.4f},cool*.7f);
- for(int q:{-1,1})box({q*5.75f,2.4f,F+2.7f},{.1f,4.9f,5.4f},cool*.45f);
+ for(int q:{-1,1})box({q*5.6f,2.4f,F+2.9f},{.1f,4.9f,5.4f},cool*.45f);
  for(int i=0;i<3;i++)for(int k=-2;k<=2;k++)box({k*2.1f,4.72f,F+.9f+i*1.7f},{1.3f,.05f,.5f},cool*4.2f);
  box({-2.9f,.62f,F+3.8f},{3.4f,1.2f,.7f},V(.16,.24,.26));box({-2.9f,1.25f,F+3.75f},{3.6f,.07f,.9f},cool*.8f);
  orb({-3.3f,1.6f,F+4.1f},{.24f,.42f,.16f},V(.03,.08,.09));orb({-3.3f,2.08f,F+4.1f},{.13f,.17f,.14f},ink*4);
@@ -76,8 +76,9 @@ void Set::street(){
  }
  // Letrero
  for(int i=-4;i<=4;i++)rod({i*1.1f,4.9f,17.15f},{i*1.1f,5.3f,17.15f},.035f,ink*4);
- box({0,6.05f,17.2f},{10.6f,1.72f,.16f},V(.020,.006,.007));
- word("URGENCIAS",{0,6.05f,17.02f},1.18f,cherry*7.5f+V(.5f,.32f,.3f));
+ box({0,6.62f,17.2f},{10.9f,3.4f,.16f},V(.020,.006,.007));
+ for(int q:{-1,1})box({0,6.62f+q*1.66f,17.1f},{10.9f,.04f,.05f},cherry*2.2f);
+ word("URGENCIAS",{0,7.38f,17.02f},1.18f,cherry*7.5f+V(.5f,.32f,.3f));
  // Vereda y bolardos
  box({0,.07f,20.2f},{13.6f,.14f,3.6f},wall*2.2f);
  box({0,.08f,18.36f},{13.6f,.16f,.12f},V(.5,.36,.03)*.5f);

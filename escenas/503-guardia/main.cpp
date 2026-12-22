@@ -46,7 +46,7 @@ struct Night{
    float span=max(.007f,(fabsf(nx)+fabsf(nz+nx*u)*z/eyeY)*z/(lens*W));
    auto cover=[&](float R){return sat(.5f+(R-rd)/span)-sat(.5f+(-R-rd)/span);};
    float rail=0,gap=0;
-   float grit=h2(int(floorf(x*145)),int(floorf(z*131))),grain=n2(x*70,z*58);
+   float grit=mix(sat(.5f+1.5f*(.6f*n2(x*210,z*190)+.4f*n2(x*431+7,z*397)-.5f)),h2(int(floorf(x*145)),int(floorf(z*131))),S(2.2f,4.5f,z)),grain=n2(x*70,z*58);
    float broad=fb(x*1.02,z*.76,5);
    float pool=S(.355,.565,broad+.067f*(grain-.5f)+.05f*(grit-.5f));
    pool=max(pool,.76f*bump((x+.61f)*4.12f)*bump((z-2.89f)*3.91f));
@@ -67,7 +67,7 @@ struct Night{
    surf[i*W+j]={x,z,dx,dy,rough,fres,base,paint,rail,pool};
   }
  }
- void mist(Frame &b,bool invert){
+ void mist(Frame &b,bool invert,const Frame &quieto){
   for(int j=0;j<int(H*.69);j++)for(int i=0;i<W;i++){
    int k=i+j*W;float d=b.depth[k];V c=b.c[k];
    float u=float(i)/W-.5f,v=float(j)/H;
@@ -76,7 +76,7 @@ struct Night{
    float channel=bump((u+.026f)*6.5f)*bump((v-.47f)*3.91f);
    float flat=clamp(1.f-.30f*channel*layer,.16f,1.f);
    c*=flat;
-   if(d>4&&d<61){
+   if(d>4&&d<61&&d>quieto.depth[k]-.004f){
     float x=u*d/lens,z=d;
     float y=(horiz-v)*d*h/w/lens+b.eye.y;
     float structure=n2(z*27+x*31,y*25);
@@ -159,7 +159,7 @@ struct Night{
   fwrite(o.data(),1,o.size(),stdout);
  }
  void expose(int f){
-  float t=f/24.f;
+  float t=f/24.f+.30f;
   r=original;m=reflection;
   Car car(r,t);
   int passes=f<30?6:f<44?4:2;
@@ -174,7 +174,7 @@ struct Night{
    swap(a.c,avg.c);
   };
   shoot(r,original);shoot(m,reflection);
-  mist(r,false);mist(m,true);
+  mist(r,false,original);mist(m,true,reflection);
   // Las luces giratorias y los faros pintan la fachada; la normal sale de la profundidad
   auto wash=[&](Frame &b,const Frame &quieto){
    for(int y=2;y<int(.62f*H);y++)for(int x=2;x<W-2;x++){

@@ -61,7 +61,10 @@ struct Set{
   p=a.p(p);q=a.p(q);
   r.tube(p,q,rad,rad,[&](V w,V n,float f){return c*(.76f+.33f*n.y+.17f*n.x);},seg);
  }
- void wire(V p,V q,float rad,V c){r.line(a.p(p),a.p(q),rad,c);}
+ bool plano=false; // trazos pintados sobre la chapa en vez de tubos
+ void wire(V p,V q,float rad,V c){
+  if(plano){V l=norm(cross(q-p,Z))*rad,e=norm(q-p)*rad;r.quad(a.p(p-e-l),a.p(p-e+l),a.p(q+e+l),a.p(q+e-l),c);return;}
+  r.line(a.p(p),a.p(q),rad,c);}
  void orb(V p,V e,V c,int seg=10){
   r.ball(a.p(p),a.x*e.x,a.y*e.y,a.z*e.z,[&](V,V n){return c*(.95f+.17f*n.y);},seg,seg/2+1);
  }

@@ -64,8 +64,8 @@ struct Car:Set{
   float calor=.055f*S(.75f,.0f,y);
   c+=V(.6f,.85f,1.f)*calor;
   for(int k:{-1,1}){
-   float dx=x-.43f*k,cab=1-S(.115f,.14f,hypotf(dx,(y-.60f)*.78f)),hom=(1-S(.24f,.28f,fabsf(dx)))*(1-S(.33f,.40f,y+.5f*dx*dx));
-   c=mix(c,V(.035,.022,.016),.85f*max(cab,hom));
+   float dx=x-.43f*k,cab=1-S(.115f,.14f,hypotf(dx,(y-.62f)*.78f)),hom=(1-S(.24f,.28f,fabsf(dx)))*(1-S(.45f,.50f,y+2.2f*dx*dx));
+   c=mix(c,V(.008,.009,.011),.93f*max(cab,hom));
   }
   return c+light(p,n,V(.002f),1.3f)*.55f;
  }
@@ -86,7 +86,7 @@ struct Car:Set{
   a=cuerpo;
   box({0,.44f,0},{1.7f,.2f,5.2f},ink*2);
   // Carroceria con la pintura calculada punto por punto
-  r.mesh(620,440,[&](float u,float vv){
+  r.mesh(1000,760,[&](float u,float vv){
    V q=forma(u,vv);
    V du=forma(u+.0006f,vv)-forma(u-.0006f,vv),dv=forma(u,min(1.f,vv+.0012f))-forma(u,max(0.f,vv-.0012f));
    V n=norm(cross(du,dv));V centro{0,1.35f,clamp(q.z,-2.2f,2.4f)};
@@ -142,10 +142,10 @@ struct Car:Set{
   for(int q:{-1,1}){
    Axis g=a;
    a={g.p(q*1.0f,0,1.18f),g.z*q,g.y,-g.x*q};
-   word("AMBULANCIA",{0,1.98f,-.012f},.31f,rojo*1.0f+V(.05f,0,0));
+   plano=true;word("AMBULANCIA",{0,1.96f,-.012f},.30f,rojo*.55f);
    float P[][2]={{-1.35f,0},{-.55f,0},{-.45f,.06f},{-.35f,0},{-.26f,-.05f},{-.14f,.27f},{-.02f,-.16f},{.07f,0},{.22f,0},{.32f,.08f},{.42f,0},{1.35f,0}};
-   for(int i=0;i<11;i++)wire({P[i][0],1.46f+P[i][1],-.035f},{P[i+1][0],1.46f+P[i+1][1],-.035f},.017f,rojo);
-   a=g;
+   for(int i=0;i<11;i++)wire({P[i][0],1.46f+P[i][1],-.035f},{P[i+1][0],1.46f+P[i+1][1],-.035f},.017f,rojo*.55f);
+   plano=false;a=g;
    for(float z:{-.27f,.02f})rod({q*1.012f,.62f,z},{q*.975f,2.3f,z},.006f,ink*2);
    box({q*1.03f,1.18f,-.42f},{.03f,.035f,.16f},V(.03f));
    for(int i=0;i<3;i++)box({q*.985f,2.42f,.1f+i*1.1f},{.03f,.07f,.16f},(i&1?V(.05,.2,1):cherry)*(.12f+9*destello(t+.1f,i&1)));
@@ -155,8 +155,8 @@ struct Car:Set{
  void medicos(){
   Axis g=a;
   for(int k=0;k<2;k++){
-   float tt=max(0.f,t-.35f-.22f*k),d=min(3.1f*tt*min(1.f,tt*1.6f),9.f);
-   V ini=k?V(3.5f,.02f,20.6f):V(1.9f,.02f,20.2f),fin=k?V(3.6f,.02f,12.0f):V(2.1f,.02f,11.4f);
+   float tt=max(0.f,t-.45f-.22f*k),d=min(3.1f*tt*min(1.f,tt*1.6f),9.f);
+   V ini=k?V(3.5f,.02f,20.6f):V(1.9f,.02f,20.2f),fin=k?V(3.75f,.02f,12.2f):V(2.95f,.02f,10.4f);
    V f=norm(fin-ini);V lat=norm(cross(Y,f));
    a={ini+f*d,lat,Y,f};
    float ph=d*2.35f+k*1.7f,m=sat(tt*2);
