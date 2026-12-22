@@ -156,7 +156,7 @@ struct Car:Set{
   Axis g=a;
   for(int k=0;k<2;k++){
    float tt=max(0.f,t-.45f-.22f*k),d=min(3.1f*tt*min(1.f,tt*1.6f),9.f);
-   V ini=k?V(3.5f,.02f,20.6f):V(1.9f,.02f,20.2f),fin=k?V(3.75f,.02f,12.2f):V(2.95f,.02f,10.4f);
+   V ini=k?V(4.1f,.02f,20.6f):V(1.9f,.02f,20.2f),fin=k?V(4.35f,.02f,12.4f):V(2.8f,.02f,10.2f);
    V f=norm(fin-ini);V lat=norm(cross(Y,f));
    a={ini+f*d,lat,Y,f};
    float ph=d*2.35f+k*1.7f,m=sat(tt*2);
