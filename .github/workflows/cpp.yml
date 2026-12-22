@@ -1,0 +1,80 @@
+# Escenas en C++ puro (rasterizador por CPU). Contrato: escenas/<nombre>/build.sh deja ./render,
+# y "./render a ANCHO ALTO PRIMERO CANTIDAD" escribe RGB24 crudo por la salida.
+name: cpp
+on:
+  workflow_dispatch:
+    inputs:
+      escena: {description: "Carpeta dentro de escenas/", required: true, default: "503-guardia"}
+      cuadros: {description: "Lista de cuadros sueltos (0,24,60) o rango (0-71)", default: "0-71"}
+      ancho: {default: "1080"}
+      alto: {default: "1920"}
+      tramos: {description: "Compus en paralelo (máx. 20)", default: "12"}
+      fps: {default: "24"}
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matriz: ${{ steps.p.outputs.matriz }}
+    steps:
+      - id: p
+        env:
+          C: ${{ inputs.cuadros }}
+          T: ${{ inputs.tramos }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os
+          c = os.environ["C"]
+          if "-" in c:
+              a, b = map(int, c.split("-")); l = list(range(a, b + 1))
+          else:
+              l = [int(x) for x in c.split(",")]
+          n = max(1, min(int(os.environ["T"]), 20, len(l)))
+          print("matriz=" + json.dumps([{"id": i, "lista": " ".join(map(str, l[i::n]))} for i in range(n)]))
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: compilar y renderizar
+        env:
+          E: ${{ inputs.escena }}
+          W: ${{ inputs.ancho }}
+          H: ${{ inputs.alto }}
+          LISTA: ${{ matrix.lista }}
+        run: |
+          pip install --quiet pillow
+          bash "escenas/$E/build.sh"
+          mkdir -p frames
+          for f in $LISTA; do
+            s=$(date +%s.%N)
+            "escenas/$E/render" a "$W" "$H" "$f" 1 > c.rgb
+            python3 -c "import sys;from PIL import Image;w,h,f=map(int,sys.argv[1:]);Image.frombytes('RGB',(w,h),open('c.rgb','rb').read()).save(f'frames/f_{f:04d}.png')" "$W" "$H" "$f"
+            echo "cuadro $f: $(echo "$(date +%s.%N) - $s" | bc) s"
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: "cuadros-${{ matrix.id }}", path: "frames/*.png", retention-days: 3}
+  armar:
+    needs: render
+    if: contains(inputs.cuadros, '-')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {pattern: "cuadros-*", path: frames, merge-multiple: true}
+      - env:
+          E: ${{ inputs.escena }}
+          C: ${{ inputs.cuadros }}
+          FPS: ${{ inputs.fps }}
+        run: |
+          pip install --quiet imageio-ffmpeg
+          FF=$(python3 -c "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())")
+          "$FF" -y -framerate "$FPS" -start_number "${C%-*}" -i frames/f_%04d.png -c:v libx264 -preset slow -crf 15 -pix_fmt yuv420p -movflags +faststart "$E.mp4"
+      - uses: actions/upload-artifact@v4
+        with: {name: video, path: "${{ inputs.escena }}.mp4", retention-days: 14}
